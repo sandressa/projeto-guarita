@@ -133,12 +133,12 @@ MAILERS = {
     },
 }
 DATABASES = {
-    'default':{
-        'ENGIME':'django.db.backends.mysql',
-        'NAME':'guarita_db',
-        'USER':'root',
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',  
+        'NAME': 'guarita_db',
+        'USER': 'root',
         'PASSWORD': '',
-        'HOST': '127.O.O.1',
-        'PORT':'3306'
+        'HOST': '127.0.0.1',
+        'PORT': '3306',
     }
 }
