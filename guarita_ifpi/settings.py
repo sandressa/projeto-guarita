@@ -76,15 +76,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'guarita_ifpi.wsgi.application'
 
 
-# Database
-# https://djangoproject.com#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
 
 
 # Password validation
@@ -134,11 +125,11 @@ MAILERS = {
 }
 DATABASES = {
     'default':{
-        'ENGIME':'django.db.backends.mysql',
+        'ENGINE':'django.db.backends.mysql',
         'NAME':'guarita_db',
         'USER':'root',
         'PASSWORD': '',
-        'HOST': '127.O.O.1',
+        'HOST': '127.0.0.1',
         'PORT':'3306'
     }
 }

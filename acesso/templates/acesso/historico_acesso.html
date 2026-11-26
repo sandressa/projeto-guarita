@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -6,10 +7,11 @@
     <title>Históricos de Acessos</title>
     <link rel="stylesheet" href="{% static 'css/historico_acesso.css' %}">
 </head>
+
 <body>
     <h1>Históricos de Acessos</h1>
     
-    <form method="GET" action="{% url'historico_acesso' %}">
+    <form method="GET" action="{% url 'historico_acesso' %}">
         <label for="matricula">Pesquisar pessoa:</label>
         <input
             type="text"
