@@ -1,1 +1,11 @@
+<<<<<<< HEAD
+__pycache__/
+*.py[cod]
+ll_env/
+.env
+__pycache__/
+*.pyc
+db.sqlite3
+=======
+>>>>>>> c33750b134eacaf4ac62bec1859225f7a18b40b2
 
