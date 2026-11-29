@@ -1,12 +1,7 @@
-from django.shortcuts import render
-from alunos.models import RegistroAcesso
 
+from django.urls import path
+from . import views
 
-def registrar_acesso(request):
-    registros = RegistroAcesso.objects.select_related(
-        'aluno'
-    ).order_by('-data_hora')
-
-    return render(request, 'acesso/registrar_acesso.html', {
-        'registros': registros
-    })
+urlpatterns = [
+    path('', views.registrar_acesso, name='registrar_acesso'),
+]

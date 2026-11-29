@@ -1,6 +1,7 @@
 
 from django.shortcuts import render, redirect
 from alunos.models import RegistroAcesso
+from .forms import RegistroAcessoForm
 
 
 def registrar_acesso(request):
@@ -53,4 +54,3 @@ def registrar_acesso(request):
         'registros': registros,
         'mensagem': mensagem
     })
-
