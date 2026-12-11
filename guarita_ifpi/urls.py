@@ -1,24 +1,17 @@
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic import TemplateView
+from alunos import views # Importa as funções do app alunos
 
 urlpatterns = [
-    # Página inicial do CyberGuard
-    path('', TemplateView.as_view(template_name='index.html'), name='home'),
-
-    # Administração
     path('admin/', admin.site.urls),
-
-    # Aplicativo de alunos
+    
+    # Rotas do app alunos (gerar e validar antigos)
     path('', include('alunos.urls')),
-
+    
+    # Rotas do app acesso (se estiver usando)
     path('acesso/', include('acesso.urls')),
-
-    # Aplicativo de acesso (ativaremos quando necessário)
-    # path('acesso/', include('acesso.urls')),
+    
+    
+    path('scanner/', views.scanner_view, name='scanner'),
+    path('api/validar/', views.api_validar_qr, name='api_validar_qr'),
 ]
-    #path('acesso/', include('acesso.urls')),
-    # A linha do 'acesso' abaixo está desativada com o # para não dar erro
-    # path('acesso/', include('acesso.urls')), 
-
-
