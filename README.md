@@ -6,7 +6,7 @@ Status atual do projeto:Em desenvolvimento — Marco 1: ambiente configurado
 
 Para acessar os sites: 
     -Alunos:
-        ~ gerar_qr: http://127.0.0.1:8000/gerar/
-        ~ validar_qr: http://127.0.0.1:8000/validar/
+        ~ gerar_qr e validar_qr:https://biancasantos2.pythonanywhere.com/gerar/
+        ~ Camera: https://biancasantos2.pythonanywhere.com/scanner/
     -Acesso:
         ~ regisstrar_acesso: http://127.0.0.1:8000/acesso/registrar/
