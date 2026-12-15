@@ -133,3 +133,4 @@ DATABASES = {
         'PORT':'3306',
     }
 }
+#{'username': 'Sandressa', 'email': 'samlimadecarvalho@gmail.com'}]>

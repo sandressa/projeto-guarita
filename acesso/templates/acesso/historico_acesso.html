@@ -3,26 +3,51 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=devices-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Históricos de Acessos</title>
-    <link rel="stylesheet" href="{% static 'css/historico_acesso.css' %}">
+    <link rel="stylesheet" href="{% static 'css/historico_acesso.css' %}?v=4">
 </head>
 
 <body>
-    <h1>Históricos de Acessos</h1>
+    <main class="container">
+        <h1>Históricos de Acessos</h1>
     
-    <form method="GET" action="{% url 'historico_acesso' %}">
-        <label for="matricula">Pesquisar pessoa:</label>
-        <input
-            type="text"
-            name="matricula"
-            id="matricula"
-            placeholder="Digite a matricula..."
-            value="{{ matricula }}"
-        >
+        <form method="GET" action="{% url 'historico_acesso' %}">
+            <label for="matricula">Pesquisar pessoa:</label>
+            <input
+                type="text"
+                name="matricula"
+                id="matricula"
+                placeholder="Digite a matricula..."
+                value="{{ matricula }}"
+            >
 
-        <button type="submit">Pesquisar</button>
-    </form>
+            <button type="submit">Pesquisar</button>
+        </form>
+        {%if matricula %}
+            <h2>Historico de matricula {{matricula}}</h2>
+        {% else %}
+            <h2>Últimas movimentações</h2>
+        {% endif %}
 
+        <section class="resultados">
+            {% for registro in registros %}
+                <div class="registro {% if registro.tipo == 'ENTRADA' %}entrada{% else %}saida{% endif %}">
+                    <p><strong>Aluno:</strong>{{ registro.aluno.nome }}</p>
+                    <p><strong>Matrícula:</strong>{{ registro.aluno.matricula }}</p>
+                    <p><strong>Movimentação:</strong>{{ registro.get_tipo_display }}</p>
+                    <p><strong>Data e Horário</strong>{{ registro.data_hora|date:"d/m/Y H:i"}}</p>
+                </div>
+            {% empty %}
+                <p class="sem-registros">
+                    {% if matricula %}
+                        Nenhum acesso encontrado para essa matrícula.
+                    {% else%}
+                        Nenhuma movimentação registrada ainda.
+                    {% endif %}
+                </p>
+            {% endfor%}
+        </section>
+    </main>
 </body>
 </html>
