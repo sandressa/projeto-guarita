@@ -1,16 +1,12 @@
-# Importa a função render para carregar páginas HTML e HttpResponse para respostas diretas
-from django.shortcuts import render
-from django.http import HttpResponse
-
-# Bibliotecas usadas para gerar o código único e a imagem do QR Code
-import uuid
-import qrcode
-from io import BytesIO
-import base64
-
-# Importa as tabelas (modelos) do banco de dados criadas no arquivo models.py
-from .models import Aluno, RegistroAcesso
-
+from django.shortcuts import render           # Serve para carregar as páginas HTML (telas).
+from django.http import HttpResponse, JsonResponse # HttpResponse: mostra tela verde/vermelha. JsonResponse: responde o celular.
+from django.views.decorators.csrf import csrf_exempt # Libera a conexão para o celular enviar o código.
+import uuid                                  # Gera os 4 caracteres aleatórios do código (ex: ALUNO-45-E4AB).
+import qrcode                                # Transforma o texto do código na imagem do QR Code.
+from io import BytesIO                       # Guarda a imagem na memória (não salva no HD).
+import base64                                # Transforma a imagem em texto para aparecer no HTML.
+import json                                  # Lê a mensagem que o celular envia.
+from .models import Aluno, RegistroAcesso    # Traz as tabelas do banco de dados.
 
 # Função responsável pela tela de geração de QR Code
 def gerar_qr(request):
@@ -127,3 +123,58 @@ def validar_qr(request):
 
     # Se a página foi apenas aberta (sem envio de formulário), exibe o HTML normalmente
     return render(request, 'validar_qr.html')
+# Importa as funções necessárias do Django para devolver respostas em JSON e renderizar páginas
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
+import json
+
+# Importa as tabelas do banco de dados
+from .models import Aluno, RegistroAcesso
+
+def scanner_view(request):
+    # Essa função só serve para carregar o arquivo HTML que tem a câmera
+    return render(request, 'scanner.html')
+
+# O @csrf_exempt é uma autorização para o celular poder enviar dados sem o token de segurança do formulário (necessário para testes locais)
+@csrf_exempt 
+def api_validar_qr(request):
+    # Verifica se o celular enviou os dados (método POST)
+    if request.method == 'POST':
+        try:
+            # Pega os dados que o JavaScript do celular mandou e transforma em algo que o Python entende
+            dados = json.loads(request.body)
+            
+            # Pega o código do QR Code, tira os espaços em branco e deixa todas as letras maiusculas
+            codigo_lido = dados.get('codigo_qr', '').strip().upper()
+            
+            try:
+                # Procura no banco de dados se existe algum aluno com esse código (token)
+                aluno_encontrado = Aluno.objects.get(qrcode_token=codigo_lido)
+                
+                # Verifica se o aluno está ativo. Se não estiver, nega o acesso.
+                if not aluno_encontrado.ativo:
+                    return JsonResponse({'status': 'negado', 'mensagem': 'Aluno inativo'})
+
+                # Busca o último registro de acesso desse aluno para saber se ele está entrando ou saindo
+                ultimo_registro = RegistroAcesso.objects.filter(aluno=aluno_encontrado).order_by('-data_hora').first()
+                
+                #  Se o último foi ENTRADA, agora é SAIDA. Se não, é ENTRADA.
+                tipo = 'SAIDA' if (ultimo_registro and ultimo_registro.tipo == 'ENTRADA') else 'ENTRADA'
+                
+                # Salva o novo registro no banco de dados com a hora atual
+                RegistroAcesso.objects.create(aluno=aluno_encontrado, tipo=tipo)
+                
+                # Devolve a resposta para o celular em formato JSON 
+                return JsonResponse({'status': 'liberado', 'tipo': tipo})
+                
+            except Aluno.DoesNotExist:
+                # Se o código não existir no banco, avisa o celular que foi negado
+                return JsonResponse({'status': 'negado', 'mensagem': 'Aluno não encontrado'})
+                
+        except Exception as e:
+            # Se der qualquer outro erro no código, avisa o celular
+            return JsonResponse({'status': 'erro', 'mensagem': str(e)})
+            
+    # Se alguém tentar abrir a página direto sem enviar dados, avisa que não é permitido
+    return JsonResponse({'status': 'erro', 'mensagem': 'Método não permitido'})

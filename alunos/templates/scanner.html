@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <!-- Garante que a tela se ajuste ao tamanho do celular -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner da Guarita</title>
+    
+    <style>
+        /* Estilos básicos para a tela do celular */
+        body { font-family: Arial; text-align: center; background-color: #f4f4f4; margin: 0; padding: 20px; }
+        
+        /* Área onde a câmera vai aparecer */
+        #reader { width: 100%; max-width: 400px; margin: 0 auto; }
+        
+        /* Caixa que mostra o resultado (verde ou vermelho) */
+        #resultado { margin-top: 20px; padding: 20px; font-size: 20px; font-weight: bold; display: none; border-radius: 10px; }
+        
+        /* Classes de cor para o resultado */
+        .liberado { background-color: #d4edda; color: #155724; }
+        .negado { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h2>📷 Leitor de QR Code</h2>
+    <p>Aponte a câmera para a carteirinha do aluno</p>
+    
+    <!-- A câmera do celular vai ser desenhada dentro dessa div -->
+    <div id="reader"></div>
+    
+    <!-- O resultado (liberado/negado) vai aparecer dentro dessa div -->
+    <div id="resultado"></div>
+
+    <!-- Importa a biblioteca de JavaScript que liga a câmera do celular -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    
+    <script>
+        // AQUI ESTAVA O ERRO! Declaramos a variável como 'null' (vazia) no escopo global.
+        // Assim, todas as funções abaixo conseguem enxergar e usar ela.
+        let html5QrcodeScanner = null; 
+
+        // Essa função é chamada automaticamente quando a câmera lê um QR Code
+        function onScanSuccess(decodedText) {
+            // Se o scanner estiver ligado, ele desliga a câmera para não ler várias vezes
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear();
+            }
+            
+            // Pega a caixa de resultado na tela e prepara para mostrar o texto
+            const div = document.getElementById('resultado');
+            div.style.display = 'block'; // Torna a caixa visível
+            div.className = ''; // Limpa as cores antigas
+            div.innerHTML = "⏳ Processando..."; // Mensagem enquanto o computador pensa
+
+            // O 'fetch' é o mensageiro que envia o código lido para o computador (Django)
+            fetch('/api/validar/', {
+                method: 'POST', // Método de envio de dados
+                headers: {
+                    'Content-Type': 'application/json',
+                    // Token de segurança do Django para aceitar o envio
+                    'X-CSRFToken': '{{ csrf_token }}' 
+                },
+                // Transforma o código lido em um texto (JSON) que o Python entende
+                body: JSON.stringify({ codigo_qr: decodedText })
+            })
+            // Quando o computador responder, converte a resposta para JSON...
+            .then(response => response.json())
+            .then(data => {
+                // Se o Python respondeu que o status é 'liberado'...
+                if (data.status === 'liberado') {
+                    div.className = 'liberado'; // Pinta a caixa de verde
+                    div.innerHTML = `✅ ACESSO LIBERADO<br>${data.tipo} salvo!`; // Mostra a mensagem
+                } else {
+                    // Se o status não for liberado, pinta de vermelho
+                    div.className = 'negado';
+                    div.innerHTML = `❌ ACESSO NEGADO<br>Aluno não encontrado.`;
+                }
+                
+                // Depois de 3 segundos, esconde o resultado e liga a câmera de novo
+                setTimeout(() => {
+                    div.style.display = 'none';
+                    iniciarScanner();
+                }, 3000);
+            });
+        }
+
+        // Função que liga a câmera na tela
+        function iniciarScanner() {
+            // Cria o leitor dentro da div 'reader', a 10 frames por segundo, com um quadrado de foco de 250px
+            html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+            // Diz para ele rodar a função 'onScanSuccess' quando achar um código
+            html5QrcodeScanner.render(onScanSuccess); 
+        }
+
+        // Inicia a câmera assim que a página carregar
+        iniciarScanner();
+    </script>
+</body>
+</html>
